@@ -1,14 +1,16 @@
-# Dependencies
-node_modules/
+# Environment variables
+.env
 
-# Build output
-dist/
+# Virtual environment
+.venv/
+venv/
 
-# Logs
-*.log
+# Python cache
+__pycache__/
+*.pyc
 
-# Secrets
-.env   
+# IDE
+.vscode/
 
-# Env
-.venv
+# Jupyter
+.ipynb_checkpoints/
