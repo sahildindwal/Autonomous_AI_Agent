@@ -1,6 +1,8 @@
 from datetime import datetime
+import os
 import requests, json
 from Utilities.utilities import log
+from rag import search
 
 def get_current_time():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -13,6 +15,26 @@ def get_city_weather(city):
 
 def get_city(**arg):
     return "Delhi"
+
+def search_kb(query):
+        log(f"🔍 Searching for '{query}' in knowledge base...")
+        
+        results = search(query, top_k=3)
+        
+        for r in results:
+            log(f"{r['score']:.2f} - {r['source']} #{r['chunk_id']} - {r['size']} characters")
+
+        blocks = []
+        for r in results:
+             sourcefileName = r['source']
+             chunk_id = r['chunk_id']
+             chunk_text = r['text']
+
+             header = f"{sourcefileName} #{chunk_id}"
+             block = f"{header}\n{chunk_text}"
+             blocks.append(block)
+
+        return "\n\n".join(blocks)
 
 #TOOLS = [{}, {}, {}]
 TOOLS = [
@@ -41,10 +63,11 @@ TOOLS = [
                         "description" : "City name to get weather for."
                     }
                 },
+                "required" : ["city"]
                 
             }
         },
-        "required" : ["city"]
+        
     },
     {
         "type" : "function",
@@ -57,6 +80,25 @@ TOOLS = [
             "properties" : {},
             "additionalProperties" : False
         }
+    },
+    {
+        "type" : "function",
+        "function" : {
+            "name" : "search_kb",
+            "description" : "Searches the knowledge base for relevant information about Zorvex Technologies company based on the user's query. If the user asks for information that is not available to you, use this tool to search the knowledge base and provide relevant information about leave, medical, HR, hiring, tech, travel expenses, rca and other relavent topics about the company."
+            "It is a valuable resource for users seeking information about the organization."
+            "Returns the most relevant passages with their source and similarity score. If no relevant information is found, return an empty list.",
+            "parameters" : {
+                "type" : "object",
+                "properties" : {
+                    "query" : {
+                        "type" : "string",
+                        "description" : "The user's query to search in the knowledge base. This should be a clear and concise question or statement that describes the information the user is seeking."
+                    }
+                },
+                "required" : ["query"]
+            }
+        }
     }
 ]
 
@@ -65,6 +107,7 @@ FUNCTION_NAME_TO_FUNCTION_MAP = {
     "get_current_time" : get_current_time,
     "get_city_weather" : get_city_weather,
     "get_city" : get_city,
+    "search_kb" : search_kb
 }
 
 def run_tool(tool_call):
