@@ -215,7 +215,7 @@ while True:
 
         picked_chat = chats[int(choice)-1]
         data = load_chat(picked_chat["path"])
-        if data in None:
+        if data is None:
             print("That chat could not be loaded.")
             continue
 

@@ -65,8 +65,8 @@ def list_chats():
             }
         )
 
-        chats.sort(key=lambda x: x["updated"], reverse=True)
-        return chats
+    chats.sort(key=lambda x: x["updated"], reverse=True)
+    return chats
 
 
     
